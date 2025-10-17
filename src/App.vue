@@ -1,5 +1,3 @@
-<script setup></script>
-
 <template>
   <header>
     <nav>
@@ -12,7 +10,6 @@
     <router-view />
   </main>
 </template>
-
 <style scoped>
 header {
   height: 3rem;

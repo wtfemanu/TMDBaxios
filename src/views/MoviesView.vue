@@ -8,6 +8,7 @@
     const response = await api.get('genre/movie/list?language=pt-BR');
     genres.value = response.data.genres;
   });
+
   const movies = ref([]);
 
   const listMovies = async (genreId) => {
@@ -21,11 +22,9 @@
   };
 </script>
 <template>
-  <h1>Filmes</h1>
+  <div>
+   <h1>Filmes</h1>
   <ul class="genre-list">
-    <li v-for="genre in genres" :key="genre.id" class="genre-item">
-      {{ genre.name }}
-    </li>
     <li
     v-for="genre in genres"
     :key="genre.id"
@@ -34,6 +33,7 @@
   >
     {{ genre.name }}
   </li>
+
   </ul>
   <div class="movie-list">
   <div v-for="movie in movies" :key="movie.id" class="movie-card">
@@ -48,7 +48,7 @@
     </div>
   </div>
 </div>
-
+  </div>
 </template>
 <style scoped>
 .genre-list {
