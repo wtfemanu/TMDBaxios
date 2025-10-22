@@ -12,13 +12,15 @@ onMounted(async () => {
   const response = await api.get('genre/tv/list?language=pt-BR')
   genres.value = response.data.genres
   isLoading.value = true
-  await genreStore.getAllGenres('movie')
+  await genreStore.getAllGenres('tv')
   isLoading.value = false
 })
 
 const tv = ref([])
 
 const listTv = async (genreId) => {
+   genreStore.setCurrentGenreId(genreId);
+  isLoading.value = true
   const response = await api.get('discover/tv', {
     params: {
       with_genres: genreId,
@@ -35,15 +37,17 @@ const formatDate = (date) => new Date(date).toLocaleDateString('pt-BR')
   <h1>Programas de TV</h1>
   <ul class="genre-list">
     <li
-     v-for="genre in genres"
+     v-for="genre in genreStore.genres"
      :key="genre.id"
      @click="listTv(genre.id)"
-     class="genre-item">
+     class="genre-item"
+     :class="{ active: genre.id === genreStore.currentGenreId }">
       {{ genre.name }}
     </li>
   </ul>
   <loading v-model:active="isLoading" is-full-page />
   <div class="tv-list">
+
     <div v-for="tvs in tv" :key="tvs.id" class="tv-card">
 
       <img :src="`https://image.tmdb.org/t/p/w500${tvs.poster_path}`" :alt="tvs.name" />
@@ -54,7 +58,15 @@ const formatDate = (date) => new Date(date).toLocaleDateString('pt-BR')
 
         <!-- fiz até aq -->
 
-        <p class="tvs-genres">{{ tvs.genre_ids }}</p>
+        <p class="tvs-genres">
+          <span v-for="genre_id in tvs.genre_ids" :key="genre_id"
+           @click="listTv(genre_id)"
+           :class="{ active: genre_id === genreStore.currentGenreId }">
+
+              {{ genreStore.getGenreName(genre_id) }}
+            </span>
+
+        </p>
       </div>
     </div>
   </div>
@@ -123,5 +135,38 @@ const formatDate = (date) => new Date(date).toLocaleDateString('pt-BR')
   gap: 2rem;
   list-style: none;
   margin-bottom: 2rem;
+}
+.tvs-genres {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.2rem;
+}
+
+.tvs-genres span {
+  background-color: #748708;
+  border-radius: 0.5rem;
+  padding: 0.2rem 0.5rem;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.tvs-genres span:hover {
+  cursor: pointer;
+  background-color: #455a08;
+  box-shadow: 0 0 0.5rem #748708;
+}
+.active {
+  background-color: #666403;
+  font-weight: bolder;
+}
+
+.tvs-genres span.active {
+  background-color: #abc322;
+  color: #000;
+  font-weight: bolder;
 }
 </style>
